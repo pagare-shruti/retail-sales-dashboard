@@ -1,7 +1,20 @@
-import pandas as pd, streamlit as st
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+PROJECT_DIR = Path(__file__).resolve().parent
+
+
+def project_file(filename: str) -> Path:
+    for path in (PROJECT_DIR / "outputs" / filename, PROJECT_DIR / filename):
+        if path.is_file():
+            return path
+    raise FileNotFoundError(f"Required project file not found: {filename}")
+
 
 st.set_page_config(page_title="Retail Sales Dashboard", layout="wide")
-df = pd.read_csv("cleaned_data.csv")
+df = pd.read_csv(project_file("cleaned_data.csv"))
 st.title("Retail Sales Performance Dashboard")
 
 for col in ["Region", "Product_Category"]:
@@ -20,4 +33,4 @@ for col in ["Product_Category", "Store_Location", "Payment_Mode"]:
     st.subheader("Revenue by " + col.replace("_", " "))
     st.bar_chart(df.groupby(col).Revenue.sum())
 st.subheader("A/B test results (full data)")
-st.dataframe(pd.read_csv("ab_tests.csv"))
+st.dataframe(pd.read_csv(project_file("ab_tests.csv")))
